@@ -158,6 +158,37 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.restart() },
     )
 
+    /**
+     * Fugueti: isolated opt-in entry point for the Metro Industrial home experience.
+     * The classic Lawnchair workspace, dock and backup remain untouched when disabled.
+     */
+    val metroIndustrialEnabled = preference(
+        key = booleanPreferencesKey(name = "metro_industrial_enabled"),
+        defaultValue = false,
+        onSet = { reloadHelper.restart() },
+    )
+
+    val metroIndustrialDark = preference(
+        key = booleanPreferencesKey(name = "metro_industrial_dark"),
+        defaultValue = false,
+        onSet = { reloadHelper.restart() },
+    )
+
+    val metroIndustrialBlueprint = preference(
+        key = booleanPreferencesKey(name = "metro_industrial_blueprint"),
+        defaultValue = true,
+    )
+
+    val metroIndustrialAnimations = preference(
+        key = booleanPreferencesKey(name = "metro_industrial_animations"),
+        defaultValue = true,
+    )
+
+    val metroIndustrialGlassAlpha = preference(
+        key = floatPreferencesKey(name = "metro_industrial_glass_alpha"),
+        defaultValue = 82f,
+    )
+
     val iconShape = preference(
         key = stringPreferencesKey(name = "icon_shape"),
         defaultValue = IconShape.fromString(

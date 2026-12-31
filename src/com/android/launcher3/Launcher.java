@@ -293,6 +293,9 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import app.lawnchair.LawnchairApp;
+import app.fugueti.metro.ui.MetroHomeView;
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
 
 /**
  * Default launcher application.
@@ -353,6 +356,8 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Thunk
     Hotseat mHotseat;
+    @Thunk
+    MetroHomeView mMetroHomeView;
 
     private DropTargetBar mDropTargetBar;
 
@@ -1370,6 +1375,29 @@ public class Launcher extends StatefulActivity<LauncherState>
                 this, R.attr.isWorkspaceDarkText) ? Color.BLACK : Color.WHITE);
 
         mDepthBlurTargets = List.of(mWorkspace, mHotseat);
+
+        if (PreferenceCacheExtensionsKt.firstCached(
+                PreferenceManager2.getInstance(this).getMetroIndustrialEnabled())) {
+            mMetroHomeView = new MetroHomeView(this);
+            DragLayer.LayoutParams metroParams =
+                    new DragLayer.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
+            metroParams.customPosition = true;
+            mDragLayer.addView(mMetroHomeView, metroParams);
+            mWorkspace.setVisibility(View.GONE);
+            mHotseat.setVisibility(View.GONE);
+            mDragLayer.findViewById(R.id.page_indicator).setVisibility(View.GONE);
+
+            mStateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
+                @Override
+                public void onStateTransitionStart(LauncherState toState) {
+                    boolean isHome = toState == LauncherState.NORMAL;
+                    boolean isOverview = toState == LauncherState.OVERVIEW;
+                    mMetroHomeView.setVisibility(isHome ? View.VISIBLE : View.GONE);
+                    mWorkspace.setVisibility(isOverview ? View.VISIBLE : View.GONE);
+                    mHotseat.setVisibility(View.GONE);
+                }
+            });
+        }
     }
 
     /**
