@@ -12,4 +12,11 @@
     <string name="fugueti_android_backup_restore">Restore</string>
     <!-- Brand name for the options Lawnchair called "Lawnchair" (dock search bar, suggestions, At a Glance). -->
     <string name="fugueti_brand_name" translatable="false">Fugueti</string>
+    <!-- Metro Industrial mode -->
+    <string name="fugueti_metro_enabled_label">Metro Industrial mode</string>
+    <string name="fugueti_metro_enabled_description">Opt in to the new glass-and-blueprint home experience. The classic workspace stays available.</string>
+    <string name="fugueti_metro_dark_label">Control Room dark theme</string>
+    <string name="fugueti_metro_blueprint_label">Blueprint background</string>
+    <string name="fugueti_metro_animations_label">Metro animations</string>
+    <string name="fugueti_metro_glass_label">Glass intensity</string>
 </resources>

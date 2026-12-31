@@ -111,6 +111,32 @@ fun HomeScreenPreferences(
                     enabled = lockHomeScreenAdapter.state.value.not(),
                 )
             }
+            SwitchPreference(
+                prefs2.metroIndustrialEnabled.getAdapter(),
+                label = stringResource(id = R.string.fugueti_metro_enabled_label),
+                description = stringResource(id = R.string.fugueti_metro_enabled_description),
+            )
+            ExpandAndShrink(visible = prefs2.metroIndustrialEnabled.getAdapter().state.value) {
+                SwitchPreference(
+                    prefs2.metroIndustrialDark.getAdapter(),
+                    label = stringResource(id = R.string.fugueti_metro_dark_label),
+                )
+                SwitchPreference(
+                    prefs2.metroIndustrialBlueprint.getAdapter(),
+                    label = stringResource(id = R.string.fugueti_metro_blueprint_label),
+                )
+                SwitchPreference(
+                    prefs2.metroIndustrialAnimations.getAdapter(),
+                    label = stringResource(id = R.string.fugueti_metro_animations_label),
+                )
+                SliderPreference(
+                    adapter = prefs2.metroIndustrialGlassAlpha.getAdapter(),
+                    label = stringResource(id = R.string.fugueti_metro_glass_label),
+                    step = 5f,
+                    valueRange = 40f..100f,
+                    showUnit = "%",
+                )
+            }
             GestureHandlerPreference(
                 adapter = prefs2.doubleTapGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_double_tap),

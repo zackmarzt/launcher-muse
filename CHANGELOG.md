@@ -1,5 +1,22 @@
 # Fugueti Launcher changelog
 
+## Próxima versão
+
+* Adiciona o interruptor isolado do Modo Metro Industrial nas configurações da tela inicial.
+  O motor clássico do Fugueti/Lawnchair permanece intacto até as próximas etapas da UI.
+* O Modo Metro Industrial também aplica cápsulas de vidro ao dock e às buscas da tela inicial
+  e da gaveta, sem substituir ícones, pastas ou o layout clássico.
+* A tela inicial Metro agora mostra relógio, data, bateria, memória e armazenamento reais.
+  CPU e temperatura não são exibidos sem uma fonte confiável.
+* Os primeiros tiles de aplicativos Metro podem ser selecionados no layout inicial e removidos
+  por pressionamento longo, com a lista persistida separadamente da tela clássica.
+* A edição Metro ganhou restauração dos tiles removidos e setores persistentes de Início,
+  Trabalho, Criação e Lazer.
+* O overview continua usando o sistema nativo do Fugueti/Lawnchair, com a camada Metro escondida
+  durante a visão geral e restaurada ao voltar para o setor inicial.
+* A fase final adiciona tema escuro Sala de Controle, fundo blueprint, animações e intensidade
+  do vidro às opções do Modo Metro Industrial.
+
 ## 16.0.10 (2026-12-23)
 
 * Restoring a backup or importing from Nova checks the whole file first. A damaged or incomplete

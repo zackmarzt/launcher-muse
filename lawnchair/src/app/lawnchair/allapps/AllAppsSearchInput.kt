@@ -29,7 +29,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
@@ -59,6 +62,7 @@ import app.lawnchair.search.algorithms.LawnchairSearchAlgorithm
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.util.ProvideLifecycleState
+import app.fugueti.metro.design.MetroTokens
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener
 import com.android.launcher3.Insettable
@@ -211,6 +215,17 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     strokeColor = null,
                     strokeWidth = 0f,
                 )
+                val metroEnabled by prefs2.metroIndustrialEnabled.asState()
+                val metroDark by prefs2.metroIndustrialDark.asState()
+                val metroGlassAlpha by prefs2.metroIndustrialGlassAlpha.asState()
+                val metroStyle = if (metroEnabled) style.copy(
+                    themed = false,
+                    backgroundAlpha = (backgroundAlpha / 100f) * (metroGlassAlpha / 100f),
+                    backgroundColor = (if (metroDark) MetroTokens.darkPaperStrong else MetroTokens.paperStrong).toArgb(),
+                    strokeColor = MetroTokens.paperStrong.copy(alpha = 0.96f).toArgb(),
+                    strokeWidthPx = 2f,
+                    cornerRadiusPx = with(LocalDensity.current) { 28.dp.toPx() },
+                ) else style
 
                 val actions = QsbActions(
                     onQsbClick = {
@@ -251,7 +266,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     ProvideLifecycleState {
                         LawnQsbUi(
                             state = state,
-                            style = style,
+                            style = metroStyle,
                             actions = actions,
                         )
                     }

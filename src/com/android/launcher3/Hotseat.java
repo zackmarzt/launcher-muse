@@ -207,6 +207,43 @@ public class Hotseat extends FrameLayout implements Insettable {
     }
 
     private void setUpBackground() {
+        if (PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getMetroIndustrialEnabled())) {
+            boolean metroDark = PreferenceCacheExtensionsKt.firstCached(
+                    preferenceManager2.getMetroIndustrialDark());
+            float metroGlassAlpha = PreferenceCacheExtensionsKt.firstCached(
+                    preferenceManager2.getMetroIndustrialGlassAlpha());
+            GradientDrawable metroBackground = new GradientDrawable();
+            int backgroundAlpha = Math.round(255 * metroGlassAlpha / 100f);
+            metroBackground.setColor(metroDark
+                    ? Color.argb(backgroundAlpha, 26, 38, 51)
+                    : Color.argb(backgroundAlpha, 247, 250, 252));
+            metroBackground.setStroke(
+                    Math.round(TypedValue.applyDimension(
+                            TypedValue.COMPLEX_UNIT_DIP,
+                            1,
+                            getResources().getDisplayMetrics())),
+                    Color.argb(245, 255, 255, 255));
+            metroBackground.setCornerRadius(TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    36,
+                    getResources().getDisplayMetrics()));
+            int horizontalInset = Math.round(TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    12,
+                    getResources().getDisplayMetrics()));
+            int verticalInset = Math.round(TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    8,
+                    getResources().getDisplayMetrics()));
+            setBackground(new InsetDrawable(
+                    metroBackground,
+                    horizontalInset,
+                    verticalInset,
+                    horizontalInset,
+                    verticalInset));
+            return;
+        }
         if(!preferenceManager.getHotseatBG().get()) return;
 
         var bgColor = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getHotseatBackgroundColor());

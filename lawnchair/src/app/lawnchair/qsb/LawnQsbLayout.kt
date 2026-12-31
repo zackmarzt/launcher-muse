@@ -14,7 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
@@ -34,6 +37,7 @@ import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.util.ProvideLifecycleState
 import app.lawnchair.util.repeatOnAttached
+import app.fugueti.metro.design.MetroTokens
 import com.android.launcher3.BaseActivity
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.R
@@ -102,6 +106,17 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
                             strokeColor = prefs2.strokeColorStyle.asState().value.colorPreferenceEntry.lightColor.invoke(context),
                             strokeWidth = prefs.hotseatQsbStrokeWidth.observeAsState().value,
                         )
+                        val metroEnabled by prefs2.metroIndustrialEnabled.asState()
+                        val metroDark by prefs2.metroIndustrialDark.asState()
+                        val metroGlassAlpha by prefs2.metroIndustrialGlassAlpha.asState()
+                        val metroStyle = if (metroEnabled) style.copy(
+                            themed = false,
+                            backgroundAlpha = metroGlassAlpha / 100f,
+                            backgroundColor = (if (metroDark) MetroTokens.darkPaperStrong else MetroTokens.paperStrong).toArgb(),
+                            strokeColor = MetroTokens.paperStrong.copy(alpha = 0.96f).toArgb(),
+                            strokeWidthPx = 2f,
+                            cornerRadiusPx = with(LocalDensity.current) { 28.dp.toPx() },
+                        ) else style
 
                         val actions = QsbActions(
                             onQsbClick = {
@@ -132,7 +147,7 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
 
                         LawnQsbUi(
                             state = state,
-                            style = style,
+                            style = metroStyle,
                             actions = actions,
                         )
                     }

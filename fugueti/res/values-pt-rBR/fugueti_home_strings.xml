@@ -9,4 +9,10 @@
     <string name="fugueti_android_backup_message">Foi encontrado um backup do Android da sua tela inicial. Deseja restaurá-lo?</string>
     <string name="fugueti_android_backup_decline">Não, obrigado</string>
     <string name="fugueti_android_backup_restore">Restaurar</string>
+    <string name="fugueti_metro_enabled_label">Modo Metro Industrial</string>
+    <string name="fugueti_metro_enabled_description">Ativa a nova experiência de tela inicial com vidro e blueprint. A tela clássica continua disponível.</string>
+    <string name="fugueti_metro_dark_label">Tema escuro Sala de Controle</string>
+    <string name="fugueti_metro_blueprint_label">Fundo blueprint</string>
+    <string name="fugueti_metro_animations_label">Animações Metro</string>
+    <string name="fugueti_metro_glass_label">Intensidade do vidro</string>
 </resources>
