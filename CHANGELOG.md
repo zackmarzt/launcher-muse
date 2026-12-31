@@ -6,6 +6,9 @@
   O motor clássico do Fugueti/Lawnchair permanece intacto até as próximas etapas da UI.
 * O Modo Metro Industrial também aplica cápsulas de vidro ao dock e às buscas da tela inicial
   e da gaveta, sem substituir ícones, pastas ou o layout clássico.
+* O dock nativo permanece visível na Home Metro e continua oculto durante a gaveta e o overview.
+* Os setores Metro agora mostram listas de apps próprias; é possível adicionar e remover atalhos
+  por setor, e o estado migra para o DataStore incluído nos backups Fugueti.
 * A tela inicial Metro agora mostra relógio, data, bateria, memória e armazenamento reais.
   CPU e temperatura não são exibidos sem uma fonte confiável.
 * Os primeiros tiles de aplicativos Metro podem ser selecionados no layout inicial e removidos

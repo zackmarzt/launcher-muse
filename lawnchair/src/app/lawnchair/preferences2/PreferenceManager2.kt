@@ -189,6 +189,41 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = 82f,
     )
 
+    val metroIndustrialActiveSector = preference(
+        key = intPreferencesKey(name = "metro_industrial_active_sector"),
+        defaultValue = 0,
+    )
+
+    val metroIndustrialHiddenApps = preference(
+        key = stringSetPreferencesKey(name = "metro_industrial_hidden_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val metroIndustrialSector0Apps = preference(
+        key = stringSetPreferencesKey(name = "metro_industrial_sector_0_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val metroIndustrialSector1Apps = preference(
+        key = stringSetPreferencesKey(name = "metro_industrial_sector_1_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val metroIndustrialSector2Apps = preference(
+        key = stringSetPreferencesKey(name = "metro_industrial_sector_2_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val metroIndustrialSector3Apps = preference(
+        key = stringSetPreferencesKey(name = "metro_industrial_sector_3_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val metroIndustrialLayoutInitialized = preference(
+        key = booleanPreferencesKey(name = "metro_industrial_layout_initialized"),
+        defaultValue = false,
+    )
+
     val iconShape = preference(
         key = stringPreferencesKey(name = "icon_shape"),
         defaultValue = IconShape.fromString(

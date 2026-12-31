@@ -19,17 +19,20 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.drawBehind
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -44,21 +47,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.fugueti.metro.design.MetroTokens
-import app.lawnchair.LawnchairLauncher
-import app.lawnchair.animateToAllApps
-import app.lawnchair.launcher
+import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.asState
 import app.lawnchair.ui.theme.LawnchairTheme
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
 
@@ -88,15 +91,45 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
         val ink = if (dark) MetroTokens.darkInk else MetroTokens.ink
         val inkMuted = if (dark) MetroTokens.darkInkMuted else MetroTokens.inkMuted
         val paper = if (dark) MetroTokens.darkPaper else MetroTokens.paper
-        val paperStrong = if (dark) MetroTokens.darkPaperStrong else MetroTokens.paperStrong
+        val hiddenAppsAdapter = prefs2.metroIndustrialHiddenApps.getAdapter()
+        val hiddenApps by hiddenAppsAdapter.state
+        val activeSectorAdapter = prefs2.metroIndustrialActiveSector.getAdapter()
+        val activeSector = activeSectorAdapter.state.value.coerceIn(0, 3)
+        val sectorAppAdapters = listOf(
+            prefs2.metroIndustrialSector0Apps.getAdapter(),
+            prefs2.metroIndustrialSector1Apps.getAdapter(),
+            prefs2.metroIndustrialSector2Apps.getAdapter(),
+            prefs2.metroIndustrialSector3Apps.getAdapter(),
+        )
+        val sectorApps = sectorAppAdapters.map { it.state.value }
+        val layoutInitializedAdapter = prefs2.metroIndustrialLayoutInitialized.getAdapter()
+        val layoutInitialized by layoutInitializedAdapter.state
         var editing by remember { mutableStateOf(false) }
         var selectedApp by remember { mutableStateOf<String?>(null) }
-        var hiddenApps by remember { mutableStateOf(readHiddenApps(context)) }
-        var activeSector by remember { mutableStateOf(readActiveSector(context)) }
-        val apps = loadLaunchableApps(context).filter { it.packageName !in hiddenApps }
+        val allApps = loadLaunchableApps(context)
+        val apps = allApps.filter { it.packageName !in hiddenApps }
         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var batteryLevel by remember { mutableIntStateOf(readBatteryLevel(context)) }
         var batteryCharging by remember { mutableStateOf(readBatteryCharging(context)) }
+
+        LaunchedEffect(layoutInitialized, apps) {
+            if (!layoutInitialized && apps.isNotEmpty()) {
+                val legacyLayout = context.getSharedPreferences(
+                    "metro_industrial_layout",
+                    Context.MODE_PRIVATE,
+                )
+                val legacyHiddenApps = legacyLayout.getStringSet("hidden_apps", emptySet())
+                    .orEmpty()
+                val legacySector = legacyLayout.getInt("active_sector", 0).coerceIn(0, 3)
+                val initialApps = allApps.take(4).map { it.packageName }.toSet()
+                hiddenAppsAdapter.onChange(legacyHiddenApps)
+                activeSectorAdapter.onChange(legacySector)
+                sectorAppAdapters[legacySector].onChange(
+                    initialApps - legacyHiddenApps,
+                )
+                layoutInitializedAdapter.onChange(true)
+            }
+        }
 
         LaunchedEffect(Unit) {
             while (true) {
@@ -129,6 +162,13 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
 
         val memory = remember(now) { readMemory(context) }
         val storage = remember(now) { readStorage() }
+        val selectedSectorApps = apps.filter {
+            it.packageName in sectorApps[activeSector]
+        }
+        val appsAvailableToAdd = apps.filter {
+            it.packageName !in sectorApps[activeSector]
+        }
+        val density = LocalDensity.current
 
         Box(
             modifier = Modifier
@@ -136,7 +176,7 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
                 .background(paper.copy(alpha = 0.42f))
                 .drawBehind {
                     if (blueprint) {
-                        val spacing = 32.dp.toPx()
+                        val spacing = with(density) { 32.dp.toPx() }
                         var x = 0f
                         while (x <= size.width) {
                             drawLine(
@@ -166,30 +206,6 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(MetroTokens.tileGap),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf("INICIO", "TRABALHO", "CRIACAO", "LAZER").forEachIndexed { index, sector ->
-                        val active = activeSector == index
-                        MetroTile(
-                            modifier = Modifier.weight(1f),
-                            label = if (active) "SETOR ATIVO" else "SETOR",
-                            onClick = {
-                                activeSector = index
-                                writeActiveSector(context, index)
-                            },
-                        ) {
-                            Text(
-                                sector,
-                                color = if (active) MetroTokens.orange else ink,
-                                fontSize = 10.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            )
-                        }
-                    }
-                }
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MetroTokens.tileGap),
@@ -241,21 +257,11 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
                     }
                 }
 
-                MetroTile(
-                    label = "BUSCAR",
-                    onClick = {
-                        val launcher = context.launcher as LawnchairLauncher
-                        launcher.lifecycleScope.launch { launcher.animateToAllApps() }
-                    },
-                ) {
-                    Text("Apps, arquivos e acoes", color = inkMuted)
-                }
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MetroTokens.tileGap),
                 ) {
-                    apps.take(4).forEach { app ->
+                    selectedSectorApps.forEach { app ->
                         MetroTile(
                             modifier = Modifier.weight(1f),
                             label = if (editing) "TILE APP" else "APP",
@@ -287,10 +293,12 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
                             modifier = Modifier.weight(1f),
                             label = "EDICAO METRO",
                             onClick = {
-                                selectedApp?.let { removeApp(context, it) }
-                                selectedApp?.let { hiddenApps = hiddenApps + it }
+                                selectedApp?.let { packageName ->
+                                    sectorAppAdapters[activeSector].onChange(
+                                        sectorApps[activeSector] - packageName,
+                                    )
+                                }
                                 selectedApp = null
-                                editing = false
                             },
                         ) {
                             Text(
@@ -302,12 +310,71 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
                             modifier = Modifier.weight(1f),
                             label = "LAYOUT",
                             onClick = {
-                                restoreAppTiles(context)
-                                hiddenApps = emptySet()
-                                editing = false
+                                hiddenAppsAdapter.onChange(emptySet())
+                                sectorAppAdapters.forEachIndexed { index, adapter ->
+                                    adapter.onChange(
+                                        if (index == 0) allApps.take(4).map { it.packageName }.toSet()
+                                        else emptySet(),
+                                    )
+                                }
+                                activeSectorAdapter.onChange(0)
+                                selectedApp = null
                             },
                         ) {
                             Text("Restaurar tiles", color = ink)
+                        }
+                    }
+                    appsAvailableToAdd.take(4).forEach { app ->
+                        MetroTile(
+                            label = "ADICIONAR APP",
+                            onClick = {
+                                sectorAppAdapters[activeSector].onChange(
+                                    sectorApps[activeSector] + app.packageName,
+                                )
+                            },
+                        ) {
+                            Text(app.label, color = ink)
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf("INÍCIO", "TRABALHO", "CRIAÇÃO", "LAZER").forEachIndexed { index, sector ->
+                        val active = activeSector == index
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .combinedClickable(
+                                    onClick = {
+                                        activeSectorAdapter.onChange(index)
+                                        selectedApp = null
+                                        editing = false
+                                    },
+                                    onLongClick = { editing = true },
+                                )
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(if (active) 24.dp else 6.dp)
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        if (active) MetroTokens.orange else inkMuted.copy(alpha = 0.45f),
+                                    ),
+                            )
+                            Text(
+                                sector,
+                                color = if (active) ink else inkMuted,
+                                fontSize = 8.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            )
                         }
                     }
                 }
@@ -331,12 +398,14 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
         val inkMuted = if (dark) MetroTokens.darkInkMuted else MetroTokens.inkMuted
         val surface = if (dark) MetroTokens.darkPaperStrong else MetroTokens.paperStrong
         Card(
-            modifier = modifier,
+            modifier = modifier.combinedClickable(
+                onClick = onClick ?: {},
+                onLongClick = onLongClick,
+            ),
             shape = MetroTokens.tileShape,
             colors = CardDefaults.cardColors(containerColor = surface.copy(alpha = glassAlpha / 100f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             border = BorderStroke(MetroTokens.tileBorder, Color.White.copy(alpha = 0.82f)),
-            onClick = onClick ?: {},
-            onLongClick = onLongClick,
         ) {
             Column(
                 modifier = Modifier
@@ -386,37 +455,6 @@ class MetroHomeView(context: Context) : FrameLayout(context) {
             }
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase(Locale.getDefault()) }
-    }
-
-    private fun readHiddenApps(context: Context): Set<String> =
-        context.getSharedPreferences("metro_industrial_layout", Context.MODE_PRIVATE)
-            .getStringSet("hidden_apps", emptySet())
-            .orEmpty()
-
-    private fun removeApp(context: Context, packageName: String) {
-        val prefs = context.getSharedPreferences("metro_industrial_layout", Context.MODE_PRIVATE)
-        val hidden = prefs.getStringSet("hidden_apps", emptySet()).orEmpty().toMutableSet()
-        hidden += packageName
-        prefs.edit().putStringSet("hidden_apps", hidden).apply()
-    }
-
-    private fun restoreAppTiles(context: Context) {
-        context.getSharedPreferences("metro_industrial_layout", Context.MODE_PRIVATE)
-            .edit()
-            .remove("hidden_apps")
-            .apply()
-    }
-
-    private fun readActiveSector(context: Context): Int =
-        context.getSharedPreferences("metro_industrial_layout", Context.MODE_PRIVATE)
-            .getInt("active_sector", 0)
-            .coerceIn(0, 3)
-
-    private fun writeActiveSector(context: Context, sector: Int) {
-        context.getSharedPreferences("metro_industrial_layout", Context.MODE_PRIVATE)
-            .edit()
-            .putInt("active_sector", sector.coerceIn(0, 3))
-            .apply()
     }
 
     private fun readBatteryLevel(context: Context): Int {

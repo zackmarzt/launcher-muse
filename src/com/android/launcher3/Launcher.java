@@ -1384,7 +1384,8 @@ public class Launcher extends StatefulActivity<LauncherState>
             metroParams.customPosition = true;
             mDragLayer.addView(mMetroHomeView, metroParams);
             mWorkspace.setVisibility(View.GONE);
-            mHotseat.setVisibility(View.GONE);
+            mHotseat.setVisibility(View.VISIBLE);
+            mHotseat.bringToFront();
             mDragLayer.findViewById(R.id.page_indicator).setVisibility(View.GONE);
 
             mStateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
@@ -1394,7 +1395,10 @@ public class Launcher extends StatefulActivity<LauncherState>
                     boolean isOverview = toState == LauncherState.OVERVIEW;
                     mMetroHomeView.setVisibility(isHome ? View.VISIBLE : View.GONE);
                     mWorkspace.setVisibility(isOverview ? View.VISIBLE : View.GONE);
-                    mHotseat.setVisibility(View.GONE);
+                    mHotseat.setVisibility(isHome ? View.VISIBLE : View.GONE);
+                    if (isHome) {
+                        mHotseat.bringToFront();
+                    }
                 }
             });
         }

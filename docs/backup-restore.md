@@ -13,7 +13,7 @@ A `.lawnchairbackup` is a zip (`LawnchairBackup.create`):
 | `info.pb` | `BackupInfo`: version, date, what it contains and the **grid state** (`grid_size` "columns,rows", `hotseat_count`, device type) |
 | `launcher.db` | the home screen database of the current grid (`launcher_{rows}_{columns}_{dock}.db`), copied after a WAL checkpoint |
 | `com.android.launcher3.prefs.xml` | the launcher's SharedPreferences (Lawnchair's `PreferenceManager`, grid prefs `pref_workspaceColumns`, `pref_workspaceRows`, `pref_hotseatColumns`, ...) |
-| `preferences.preferences_pb` | the DataStore of `PreferenceManager2` (every Fugueti setting: search bar, gestures, drawer, ...) |
+| `preferences.preferences_pb` | the DataStore of `PreferenceManager2` (every Fugueti setting: search bar, gestures, drawer, Metro sector app tiles and active sector, ...) |
 | `preferences` | the app database (`AppDatabase`: saved wallpapers, custom icons, ...) |
 | `files/...` | fonts, saved wallpapers and custom app icons (images from the gallery, `files/customIcons`; the `IconOverride` rows in `preferences` point to them by file name) |
 | `screenshot.png`, `wallpaper.png` | preview shown on the restore screen (only a picture; the database is what is restored) |
